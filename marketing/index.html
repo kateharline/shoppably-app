@@ -129,10 +129,7 @@
   .hero.film-on { background: #000; }
   .hero.film-on > .poster, .hero.film-on > #heroVideo { opacity: 0; }
   .hero > .poster, .hero > #heroVideo { transition: opacity 1.2s ease; }
-  .film-skip { top: 88px; }
-  .hero:not(.film-on) .film-skip { display: none; }
   .film-replay { top: 88px; }
-  .hero.film-on .film-replay { display: none; }
 
   /* ---------- sections ---------- */
   section { padding: clamp(80px, 12vw, 150px) 0; }
@@ -482,7 +479,6 @@
     <source src="media/film.mp4" type="video/mp4">
   </video>
   <noscript><style>.hero.film-on .hero-inner { opacity: 1; visibility: visible; } .hero .film { display: none; }</style></noscript>
-  <button class="sound film-skip" id="skipFilm" type="button">SKIP ›</button>
   <button class="sound film-replay" id="replayFilm" type="button" aria-label="Replay the film">↺ REPLAY FILM</button>
   <div class="hero-inner">
     <div class="wrap">
@@ -826,7 +822,6 @@
   document.getElementById('replayFilm').addEventListener('click', replay);
   hf.addEventListener('ended', handOff);
   hf.querySelector('source').addEventListener('error', handOff);
-  document.getElementById('skipFilm').addEventListener('click', handOff);
   if (reduce) handOff();
   else hf.play().catch(handOff);   // autoplay blocked: go straight to the loop
 
