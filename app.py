@@ -88,10 +88,7 @@ async def create(
     category_id: Annotated[str, Form()],
     prompt: Annotated[str, Form(min_length=1, max_length=1000)],
     request_id: Annotated[str, Form(pattern=r"^[a-zA-Z0-9-]{1,80}$")],
-    confirmed: Annotated[bool, Form()],
 ):
-    if not confirmed:
-        raise HTTPException(422, "Confirm the category and reference before creating.")
     if not prompt.strip():
         raise HTTPException(422, "Enter a design prompt.")
     items = await production_categories() if live_enabled() else snapshot()

@@ -54,7 +54,6 @@ async def main():
         await page.route("**/api/creation/ui-test", lambda route: route.fulfill(json={"id": "ui-test", "status": "succeeded", "mode": "mock", "product": {"title": "UI test product", "imageUrl": "/static/demo-product.svg"}}))
         await page.locator("#category").select_option(label="Decorative Pillows")
         await page.locator("#prompt").fill("Cream and red botanical pillow inspired by this detail.")
-        await page.locator("#confirm").check()
         await page.locator("#create").click()
         await page.wait_for_selector("#result:not([hidden])")
         assert "Illustrative" in await page.locator("#result-mode").inner_text()
