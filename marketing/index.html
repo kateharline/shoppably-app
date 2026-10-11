@@ -131,6 +131,8 @@
   .hero > .poster, .hero > #heroVideo { transition: opacity 1.2s ease; }
   .film-skip { top: 128px; }
   .hero:not(.film-on) .film-skip { display: none; }
+  .film-replay { top: 128px; }
+  .hero.film-on .film-replay { display: none; }
 
   /* ---------- sections ---------- */
   section { padding: clamp(80px, 12vw, 150px) 0; }
@@ -482,6 +484,7 @@
   <noscript><style>.hero.film-on .hero-inner { opacity: 1; visibility: visible; } .hero .film { display: none; }</style></noscript>
   <button class="sound" id="pauseHero" type="button" aria-pressed="false">❚❚ PAUSE</button>
   <button class="sound film-skip" id="skipFilm" type="button">SKIP ›</button>
+  <button class="sound film-replay" id="replayFilm" type="button" aria-label="Replay the film">↺ REPLAY FILM</button>
   <div class="hero-inner">
     <div class="wrap">
       <div class="typed" aria-live="polite"><span id="typed"></span><span class="caret"></span></div>
@@ -808,7 +811,7 @@
   const hero = document.getElementById('top');
   const hf = document.getElementById('heroFilm'), hv = document.getElementById('heroVideo');
   const pb = document.getElementById('pauseHero');
-  let current = hf;
+  let current = hf, typingStarted = false;
   const handOff = () => {
     if (!hero.classList.contains('film-on')) return;
     hero.classList.remove('film-on');
@@ -816,8 +819,17 @@
     current = hv;
     if (reduce) { pb.textContent = '▶ PLAY'; pb.setAttribute('aria-pressed', 'true'); }
     else { hv.play().catch(() => {}); pb.textContent = '❚❚ PAUSE'; pb.setAttribute('aria-pressed', 'false'); }
-    startTyping();
+    if (!typingStarted) { typingStarted = true; startTyping(); }
   };
+  const replay = () => {
+    hero.classList.add('film-on');
+    hv.pause();
+    current = hf;
+    hf.currentTime = 0;
+    hf.play().catch(handOff);
+    pb.textContent = '❚❚ PAUSE'; pb.setAttribute('aria-pressed', 'false');
+  };
+  document.getElementById('replayFilm').addEventListener('click', replay);
   hf.addEventListener('ended', handOff);
   hf.querySelector('source').addEventListener('error', handOff);
   document.getElementById('skipFilm').addEventListener('click', handOff);
