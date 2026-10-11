@@ -129,9 +129,9 @@
   .hero.film-on { background: #000; }
   .hero.film-on > .poster, .hero.film-on > #heroVideo { opacity: 0; }
   .hero > .poster, .hero > #heroVideo { transition: opacity 1.2s ease; }
-  .film-skip { top: 128px; }
+  .film-skip { top: 88px; }
   .hero:not(.film-on) .film-skip { display: none; }
-  .film-replay { top: 128px; }
+  .film-replay { top: 88px; }
   .hero.film-on .film-replay { display: none; }
 
   /* ---------- sections ---------- */
@@ -482,7 +482,6 @@
     <source src="media/film.mp4" type="video/mp4">
   </video>
   <noscript><style>.hero.film-on .hero-inner { opacity: 1; visibility: visible; } .hero .film { display: none; }</style></noscript>
-  <button class="sound" id="pauseHero" type="button" aria-pressed="false">❚❚ PAUSE</button>
   <button class="sound film-skip" id="skipFilm" type="button">SKIP ›</button>
   <button class="sound film-replay" id="replayFilm" type="button" aria-label="Replay the film">↺ REPLAY FILM</button>
   <div class="hero-inner">
@@ -810,24 +809,19 @@
   // hero: the film plays once, then crossfades to the loop and the hero copy
   const hero = document.getElementById('top');
   const hf = document.getElementById('heroFilm'), hv = document.getElementById('heroVideo');
-  const pb = document.getElementById('pauseHero');
-  let current = hf, typingStarted = false;
+  let typingStarted = false;
   const handOff = () => {
     if (!hero.classList.contains('film-on')) return;
     hero.classList.remove('film-on');
     hf.pause();
-    current = hv;
-    if (reduce) { pb.textContent = '▶ PLAY'; pb.setAttribute('aria-pressed', 'true'); }
-    else { hv.play().catch(() => {}); pb.textContent = '❚❚ PAUSE'; pb.setAttribute('aria-pressed', 'false'); }
+    if (!reduce) hv.play().catch(() => {});
     if (!typingStarted) { typingStarted = true; startTyping(); }
   };
   const replay = () => {
     hero.classList.add('film-on');
     hv.pause();
-    current = hf;
     hf.currentTime = 0;
     hf.play().catch(handOff);
-    pb.textContent = '❚❚ PAUSE'; pb.setAttribute('aria-pressed', 'false');
   };
   document.getElementById('replayFilm').addEventListener('click', replay);
   hf.addEventListener('ended', handOff);
@@ -835,10 +829,6 @@
   document.getElementById('skipFilm').addEventListener('click', handOff);
   if (reduce) handOff();
   else hf.play().catch(handOff);   // autoplay blocked: go straight to the loop
-  pb.addEventListener('click', () => {
-    if (current.paused) { current.play(); pb.textContent = '❚❚ PAUSE'; pb.setAttribute('aria-pressed', 'false'); }
-    else { current.pause(); pb.textContent = '▶ PLAY'; pb.setAttribute('aria-pressed', 'true'); }
-  });
 
   // one-shot observer helper
   const once = (el, fn, threshold = 0.35) => {
