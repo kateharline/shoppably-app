@@ -133,7 +133,6 @@ function resetSelection() {
   if (creating) return;
   selection = null; cropBlob = null; requestId = null;
   if (cropUrl) { URL.revokeObjectURL(cropUrl); cropUrl = null; }
-  $("confirm").checked = false;
   hide("design-form"); hide("result"); hide("generation"); hide("error-box");
   hide("studio-empty", false);
   $("step-create").classList.remove("active");
@@ -301,11 +300,11 @@ function changeCategory() {
     ? "A possible direct category match. Review the selection before creating."
     : "Inspired by your selection: we’ll use its visual character on a different product, rather than recreate the original object.";
   $("prompt").value = `Create a ${chosen.name.toLowerCase()} design inspired by the selected visual reference. Use ${selection.pattern} and preserve the reference’s visual character and dominant colors (${selection.colors.join(", ")}). Adapt it into a printable textile design.`;
-  $("confirm").checked = false; requestId = null;
+  requestId = null;
   for (const button of $("suggestions").children) button.classList.toggle("selected", button.dataset.category === chosen.categoryId);
 }
 $("category").addEventListener("change", changeCategory);
-$("prompt").addEventListener("input", () => { requestId = null; $("confirm").checked = false; });
+$("prompt").addEventListener("input", () => { requestId = null; });
 $("clear-selection").addEventListener("click", resetSelection);
 $("load-models").addEventListener("click", () => { hide("error-box"); preloadModels(); });
 
@@ -385,7 +384,7 @@ async function createProduct() {
     requestId ||= createRequestId();
     const body = new FormData();
     body.append("reference", cropBlob, "reference.jpg"); body.append("category_id", $("category").value);
-    body.append("prompt", $("prompt").value); body.append("request_id", requestId); body.append("confirmed", "true");
+    body.append("prompt", $("prompt").value); body.append("request_id", requestId);
     lastJob = await api("/api/create", { method: "POST", body });
     if (!lastJob.id || !["live", "mock"].includes(lastJob.mode)) throw new Error("The server did not return a creation ID. Retry this same design.");
     sessionStorage.setItem("shoppably-job", JSON.stringify(lastJob));

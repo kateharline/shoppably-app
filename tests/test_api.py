@@ -31,7 +31,7 @@ async def test_mock_flow_survives_process_state_loss(client, mock_mode):
     assert all(c["world"] == "print" for c in categories)
     result = await client.post("/api/create", data={
         "category_id": categories[0]["categoryId"], "prompt": "Botanical pillow",
-        "request_id": "test-request", "confirmed": "true",
+        "request_id": "test-request",
     }, files={"reference": ("reference.png", image_bytes(), "image/png")})
     assert result.status_code == 200
     server._catalog = None
@@ -42,11 +42,11 @@ async def test_mock_flow_survives_process_state_loss(client, mock_mode):
 @pytest.mark.parametrize("field,value", [
     ("category_id", "invented-category"),
     ("category_id", "23f9c1bf-2fb5-4412-85ba-91cfcf4cba50"),
-    ("confirmed", "false"), ("prompt", "   "), ("request_id", "bad/request"),
+    ("prompt", "   "), ("request_id", "bad/request"),
 ])
 async def test_invalid_creations_are_rejected(client, mock_mode, field, value):
     data = {"category_id": server.snapshot()[0]["categoryId"], "prompt": "pillow",
-            "request_id": "test-request", "confirmed": "true", field: value}
+            "request_id": "test-request", field: value}
     response = await client.post("/api/create", data=data,
         files={"reference": ("reference.png", image_bytes(), "image/png")})
     assert response.status_code == 422
@@ -55,7 +55,7 @@ async def test_invalid_creations_are_rejected(client, mock_mode, field, value):
 async def test_bad_image_is_rejected(client, mock_mode):
     response = await client.post("/api/create", data={
         "category_id": server.snapshot()[0]["categoryId"], "prompt": "pillow",
-        "request_id": "test-request", "confirmed": "true",
+        "request_id": "test-request",
     }, files={"reference": ("reference.jpg", b"not an image", "image/jpeg")})
     assert response.status_code == 422
 
@@ -139,7 +139,7 @@ async def test_live_api_passes_validated_reference_and_job(client, monkeypatch):
     monkeypatch.setattr(server.arcade, "status", status)
     result = await client.post("/api/create", data={
         "category_id": category["categoryId"], "prompt": "  My edited design  ",
-        "request_id": "same-id-on-retry", "confirmed": "true",
+        "request_id": "same-id-on-retry",
     }, files={"reference": ("reference.png", image_bytes(), "image/png")})
     assert result.json() == {"id": "real-job", "status": "running", "mode": "live"}
     assert calls[0][0].startswith(b"\xff\xd8")  # validated and converted to JPEG
@@ -161,7 +161,7 @@ async def test_failed_job_returns_useful_failure(client, monkeypatch):
 async def test_too_large_image_rejected(client, mock_mode):
     response = await client.post("/api/create", data={
         "category_id": server.snapshot()[0]["categoryId"], "prompt": "pillow",
-        "request_id": "test-request", "confirmed": "true",
+        "request_id": "test-request",
     }, files={"reference": ("reference.jpg", b"x" * 3_000_001, "image/jpeg")})
     assert response.status_code == 422
 

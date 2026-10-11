@@ -55,7 +55,7 @@ active mode. Live errors never silently switch to a mock result.
    require network access. **Try again** retries a failed preload.
    If you click before loading finishes, that selection waits for the same load.
 3. Review the isolated crop and three product suggestions. Change the category
-   or design prompt, then confirm the selection.
+   or design prompt if needed.
 4. Click **Create with Arcade**. The server uploads the crop as an Arcade
    reference, then calls `patterns/create` with the prompt and category.
 5. The browser polls the job until the product preview is ready. Generation can
@@ -78,7 +78,7 @@ product without calling Arcade.
   performance** for model-loading and inference times on your device.
 - Category scores are relative similarity scores, not calibrated probabilities.
   A confident object-label match can prioritize a known direct category; other
-  results are marked inspired-by. Every recommendation needs manual confirmation.
+  results are marked inspired-by. Review the suggestions before creating.
 - Colors are measured from the selected pixels. Material claims are not inferred.
   Pattern/object labels are visual suggestions and may need correction.
 - `/api/categories` retrieves the live catalog in live mode. `/api/create`
@@ -149,7 +149,7 @@ your Vercel account/project connection.
 - `GET /api/config`: mode, bundled-video availability, cached-preview availability.
 - `GET /api/categories`: valid reference-compatible category IDs and names.
 - `POST /api/create`: multipart `reference` image, `category_id`, editable `prompt`,
-  `request_id` (stable across retries), and `confirmed=true`. Returns a job ID.
+  `request_id` (stable across retries). Returns a job ID.
 - `GET /api/creation/{id}`: running/succeeded/failed plus the product when ready.
 - `GET /api/demo-preview`: explicitly labeled cached or illustrative demo result.
 - `/api/docs`: generated interactive FastAPI API documentation.
