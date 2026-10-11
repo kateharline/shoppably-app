@@ -124,6 +124,11 @@
   .hero.film-on .hero-inner { opacity: 0; visibility: hidden; transition: none; }
   .hero:not(.film-on) .film { opacity: 0; pointer-events: none; }
   @media (max-aspect-ratio: 4/3) { .hero .film { object-fit: contain; } }  /* keep the film's centered captions on screen */
+  /* while the film plays, nothing shows behind it: letterbox bars stay black instead of doubling the poster */
+  .hero .film { background: #000; }
+  .hero.film-on { background: #000; }
+  .hero.film-on > .poster, .hero.film-on > #heroVideo { opacity: 0; }
+  .hero > .poster, .hero > #heroVideo { transition: opacity 1.2s ease; }
   .film-skip { top: 128px; }
   .hero:not(.film-on) .film-skip { display: none; }
 
